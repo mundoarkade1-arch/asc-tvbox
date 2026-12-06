@@ -436,7 +436,7 @@ public class MainActivity extends AscActivity {
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xCC101010);
         bg.setCornerRadius(dp(6));
-        bg.setStroke(dp(1), 0xFFC9A55C);
+        bg.setStroke(dp(1), 0xFFFFD700);
         skipButton.setBackground(bg);
         skipButton.setFocusable(false);
         skipButton.setVisibility(View.GONE);

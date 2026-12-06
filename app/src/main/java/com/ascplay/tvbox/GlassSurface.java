@@ -160,7 +160,7 @@ class GlassSurface extends FrameLayout {
             focusLo = selLo;
             // borda de 1dp: branco com ~10% (bem sutil)
             borderNormal = GlassKit.alpha(c, R.color.asc_text_primary, 0.10f);
-            borderSelected = GlassKit.alpha(c, R.color.asc_gold, 0.80f);
+            borderSelected = GlassKit.alpha(c, R.color.asc_gold, 0.95f);
             sheenNormal = GlassKit.alpha(c, R.color.asc_text_primary, 0.14f);
             accent = GlassKit.color(c, R.color.asc_accent);
             // item selecionado = destaque (azul do app); foco = azul mais leve
@@ -324,15 +324,15 @@ class GlassSurface extends FrameLayout {
             idlePaint.setStyle(Paint.Style.STROKE);
             idlePaint.setStrokeWidth(idleW);
             idlePaint.setColor(GlassKit.alpha(c, R.color.asc_text_primary, 0.22f));
-            this.ringW = GlassKit.dp(c, 2.5f);
+            this.ringW = GlassKit.dp(c, 1.5f);
             this.glowW = GlassKit.dp(c, 6f);
             this.pad = GlassKit.dp(c, 2f);
             ringPaint.setStyle(Paint.Style.STROKE);
             ringPaint.setStrokeWidth(ringW);
-            ringPaint.setColor(GlassKit.alpha(c, R.color.asc_gold, 0.95f)); // anel dourado
+            ringPaint.setColor(GlassKit.color(c, R.color.asc_gold)); // anel dourado fino
             glowPaint.setStyle(Paint.Style.STROKE);
             glowPaint.setStrokeWidth(glowW);
-            glowPaint.setColor(GlassKit.alpha(c, R.color.asc_accent, 0.55f));
+            glowPaint.setColor(GlassKit.alpha(c, R.color.asc_accent, 0.40f));
         }
 
         @Override
