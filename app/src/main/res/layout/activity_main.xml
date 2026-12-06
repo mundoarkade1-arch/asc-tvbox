@@ -46,6 +46,25 @@
         android:indeterminateOnly="true"
         android:visibility="gone" />
 
+    <TextView
+        android:id="@+id/channel_offline"
+        android:accessibilityLiveRegion="polite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginBottom="120dp"
+        android:background="#990A1A33"
+        android:focusable="false"
+        android:gravity="center"
+        android:paddingBottom="12dp"
+        android:paddingLeft="24dp"
+        android:paddingRight="24dp"
+        android:paddingTop="12dp"
+        android:text="Canal temporariamente fora do ar"
+        android:textColor="#FFFFFF"
+        android:textSize="22sp"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/group_nowbar"
         android:layout_width="match_parent"

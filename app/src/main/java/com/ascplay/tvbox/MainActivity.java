@@ -154,6 +154,7 @@ public class MainActivity extends AscActivity {
     private PlayerView playerView;
     private TextView status;
     private View loadingSpinner;
+    private View channelOffline;
     private ExoPlayer player;
 
     private CredentialStore.Credentials creds;
@@ -257,6 +258,7 @@ public class MainActivity extends AscActivity {
         playerView = findViewById(R.id.player_view);
         status = findViewById(R.id.status);
         loadingSpinner = findViewById(R.id.loading_spinner);
+        channelOffline = findViewById(R.id.channel_offline);
 
         makeControllerTransparent();
         createSkipButton();
@@ -972,6 +974,7 @@ public class MainActivity extends AscActivity {
                 } else if (state == Player.STATE_READY) {
                     status.setVisibility(View.GONE);
                     loadingSpinner.setVisibility(View.GONE);
+                    channelOffline.setVisibility(View.GONE);
                     saveProgress();
                     if (!nowbarShownOnce) {
                         nowbarShownOnce = true;
@@ -997,6 +1000,11 @@ public class MainActivity extends AscActivity {
                     triedTs = true;
                     streamUrl = streamUrl.substring(0, streamUrl.length() - ".m3u8".length()) + ".ts";
                     playCurrent();
+                    return;
+                }
+                // Canal ao vivo que não carregou: mensagem simples no centro, sem código de erro.
+                if (item != null && item.kind == XtreamApi.Kind.LIVE) {
+                    showChannelOffline();
                     return;
                 }
                 // Não mostra a mensagem completa: ela pode conter o endereço com a senha.
@@ -1193,7 +1201,15 @@ public class MainActivity extends AscActivity {
         }
     }
 
+    /** Canal ao vivo sem resposta: mostra "Canal temporariamente fora do ar" no centro do player. */
+    private void showChannelOffline() {
+        status.setVisibility(View.GONE);
+        loadingSpinner.setVisibility(View.GONE);
+        channelOffline.setVisibility(View.VISIBLE);
+    }
+
     private void showStatus(String text) {
+        channelOffline.setVisibility(View.GONE);
         if ("Carregando...".equals(text)) {
             // Em vez do texto no alto, mostra a bolinha girando no centro da tela
             status.setVisibility(View.GONE);
