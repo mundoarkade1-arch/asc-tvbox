@@ -38,4 +38,6 @@ dependencies {
     implementation 'androidx.core:core:1.13.1'
     // Animação da tela de carregamento (passinhos)
     implementation 'com.airbnb.android:lottie:6.4.1'
+    // A animação precisa desta biblioteca para o Java conseguir compilar
+    implementation 'androidx.appcompat:appcompat:1.6.1'
 }
