@@ -17,6 +17,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.airbnb.lottie.LottieAnimationView;
+import com.airbnb.lottie.LottieDrawable;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -110,6 +113,15 @@ public class HomeActivity extends AscActivity {
 
     // Atualização da lista: quantas faixas ainda faltam responder, e se alguma deu certo
     private int railsPending = 0;
+
+    // Tela de carregamento (passinhos): fica por cima até as faixas carregarem
+    private static final long SPLASH_MIN_MS = 1000;
+    private static final long SPLASH_MAX_MS = 25000;
+    private static final long SPLASH_FADE_MS = 350;
+    private View splash;
+    private LottieAnimationView splashWalk;
+    private long splashStart = 0;
+    private boolean splashHidden = true;
     private long railsStartMs = 0;
     private boolean railsOk = false;
 
@@ -278,6 +290,10 @@ public class HomeActivity extends AscActivity {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // Passinhos na tela: o controle não mexe no que está por baixo (só o Voltar funciona)
+        if (!splashHidden && event.getKeyCode() != KeyEvent.KEYCODE_BACK) {
+            return true;
+        }
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             lastKeyMs = SystemClock.uptimeMillis();
             int code = event.getKeyCode();
@@ -383,7 +399,63 @@ public class HomeActivity extends AscActivity {
         rowMovie = addRow(body, "Filmes");
         rowSeries = addRow(body, "Séries");
 
+        addSplash(root);
         setContentView(root);
+    }
+
+    // ---------------------------------------------------------------------------------
+    // Tela de carregamento (passinhos)
+    // ---------------------------------------------------------------------------------
+
+    /** Cobre a tela inteira com o fundo do app e os passinhos andando. */
+    private void addSplash(FrameLayout root) {
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setClickable(true);
+        overlay.setFocusable(false);
+        overlay.addView(new GlassBackground(this, 0.35f), new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        LottieAnimationView walk = new LottieAnimationView(this);
+        walk.setAnimation(R.raw.asc_walk_loading);
+        walk.setRepeatCount(LottieDrawable.INFINITE);
+        walk.setFocusable(false);
+        walk.setContentDescription("Carregando");
+        overlay.addView(walk, new FrameLayout.LayoutParams(
+                GlassKit.dp(this, 360), GlassKit.dp(this, 254), Gravity.CENTER));
+
+        root.addView(overlay, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        overlay.setElevation(GlassKit.dp(this, 24));
+
+        splash = overlay;
+        splashWalk = walk;
+        splashHidden = false;
+        splashStart = SystemClock.elapsedRealtime();
+        walk.playAnimation();
+        // Garantia: se algo demorar demais, libera o app mesmo assim
+        overlay.postDelayed(this::hideSplash, SPLASH_MAX_MS);
+    }
+
+    /** Passinhos param e a tela do app aparece (espera no mínimo 1 segundo para não piscar). */
+    private void hideSplash() {
+        if (splashHidden || splash == null) {
+            return;
+        }
+        splashHidden = true;
+        long wait = SPLASH_MIN_MS - (SystemClock.elapsedRealtime() - splashStart);
+        if (wait < 0) {
+            wait = 0;
+        }
+        splash.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            splashWalk.pauseAnimation();
+            splash.animate().alpha(0f).setDuration(SPLASH_FADE_MS).withEndAction(() -> {
+                splashWalk.cancelAnimation();
+                splash.setVisibility(View.GONE);
+            }).start();
+        }, wait);
     }
 
     private SectionRow addRow(LinearLayout body, String title) {
@@ -589,6 +661,7 @@ public class HomeActivity extends AscActivity {
             beginRefreshState(3);
             loadM3uRails();
         } else {
+            hideSplash();
             rowLive.showError("Login não reconhecido. Abra Ajustes e use \"Trocar de lista\".");
             rowMovie.setVisibility(View.GONE);
             rowSeries.setVisibility(View.GONE);
@@ -612,6 +685,7 @@ public class HomeActivity extends AscActivity {
         railsPending--;
         if (railsPending <= 0) {
             railsPending = 0;
+            hideSplash();
             if (railsOk) {
                 HomeStore.markUpdated(this, owner);
             }
