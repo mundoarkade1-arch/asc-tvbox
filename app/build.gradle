@@ -30,6 +30,8 @@ android {
 }
 
 dependencies {
+    // Alinha as versões do Kotlin (evita classes duplicadas com a biblioteca da animação)
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
     implementation 'androidx.media3:media3-exoplayer:1.4.1'
     implementation 'androidx.media3:media3-exoplayer-hls:1.4.1'
     implementation 'androidx.media3:media3-ui:1.4.1'
